@@ -1,0 +1,30 @@
+title = "AgeBlind gitleaks allowlist (defaults de desenvolvimento/demo)"
+
+[[rules]]
+id = "ageblind-demo-jwt-secret"
+description = "Default JWT secret de desenvolvimento (rejeitado em prod por JwtConfig fail-fast)"
+regex = 'ageblind-demo-secret-key-2026-001'
+allowlist = [
+  'ageblind-api/api/src/main/resources/application.properties',
+  'ageblind-api/api/src/main/java/com/reconecta/ageblind/shared/config/JwtConfig.java',
+  'ageblind-api/api/src/test/java/com/reconecta/ageblind/shared/config/ActuatorHardeningTest.java',
+  'ageblind-api/api/pom.xml',
+]
+
+[[rules]]
+id = "ageblind-demo-db-password"
+description = "Default DB password de desenvolvimento (apenas compose/demo)"
+regex = 'reconecta'
+allowlist = [
+  'ageblind-api/api/src/main/resources/application-prod.properties',
+  'docker-compose.yml',
+]
+
+[[rules]]
+id = "ageblind-demo-rh-password"
+description = "Default RH password de desenvolvimento/demo (E2E)"
+regex = 'rh-demo'
+allowlist = [
+  'ageblind-front/e2e/smoke.spec.js',
+  'specs/001-jwt-security-baseline/tasks.md',
+]
