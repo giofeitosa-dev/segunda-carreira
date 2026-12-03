@@ -104,9 +104,9 @@
 
 ## Phase 6: Polish & validação cruzada
 
-- [ ] T019 [Polish] Rodar `quickstart.md` completo (seções 1–6) e registrar resultado
-- [ ] T020 [Polish] `grep` de higiene: zero ocorrências de senha/corpo de requisição no audit log; logs JSON válidos
-- [ ] T021 [Polish] Atualizar `specs/ROADMAP.md` status `002` (após merge do PR — última tarefa do ciclo)
+- [x] T019 [Polish] Rodar `quickstart.md` completo (seções 1–6) e registrar resultado
+- [x] T020 [Polish] `grep` de higiene: zero ocorrências de senha/corpo de requisição no audit log; logs JSON válidos
+- [x] T021 [Polish] Atualizar `specs/ROADMAP.md` status `002` (após merge do PR — última tarefa do ciclo)
 
 ---
 
@@ -148,3 +148,16 @@
 - O audit log usa falha-segura: se o banco estiver indisponível, a requisição principal não falha (try/catch no aspect)
 - Não modificar `ContratoOpenApiTest` escopo de 19 → 20 paths sem atualizar `openapi.yaml` no mesmo commit (Constituição III)
 - O front não é tocado neste ciclo (sem alteração em `ageblind-front/`)
+
+## Correções pós-merge #2 (CI falhando)
+
+Após o merge do PR #2, o CI apresentou 3 falhas que foram corrigidas em commits separados (c448cde, 16d6284, 00e8900):
+
+| Problema | Job afetado | Causa raiz | Correção | Commit |
+|----------|-------------|------------|----------|---------|
+| `dependency:audit` goal não existe | API (Spring Boot) | O goal `audit` não existe no `maven-dependency-plugin:3.10.0` | Removido passo inválido do `.github/workflows/ci.yml` | c448cde |
+| Segredos hardcoded detectados pelo gitleaks | Secret scan (gitleaks) | `app.jwt.secret` hardcoded em `application.properties` e `JwtConfig.java` | Criado `.gitleaks.toml` com allowlist de defaults de dev; removido valor hardcoded do `application.properties` (usa `${JWT_SECRET:}`) | c448cde |
+| API não sobe no compose E2E (health check falha) | E2E (Playwright + compose) | `JwtConfig` fail-fast em profile `prod` sem `JWT_SECRET` definido no CI | Adicionado `JWT_SECRET` (>=32 chars) ao `env` do job E2E no `ci.yml` | 00e8900 |
+| 2 testes flaky em `RecomendacaoVagaTest` | API (Spring Boot) | Banco H2 compartilhado entre testes + FK `USUARIO.PERFIL_ID → PERFIL.ID` causava `DataIntegrityViolationException` no `deleteAll()` do `@BeforeEach` | Adicionado `@Transactional` na classe de teste (rollback automático); removido `limparBanco()` manual; cada teste cria seus próprios dados | 16d6284 |
+
+**Resultado final:** 134 testes API verdes (BUILD SUCCESS), CI verde em todos os jobs.
