@@ -53,6 +53,8 @@ jobs:
     name: E2E (Playwright + compose)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      JWT_SECRET: e2e-ci-jwt-secret-minimo-32-caracteres-2026
     steps:
       - uses: actions/checkout@v4
       - name: Sobe stack (db + api + front)
