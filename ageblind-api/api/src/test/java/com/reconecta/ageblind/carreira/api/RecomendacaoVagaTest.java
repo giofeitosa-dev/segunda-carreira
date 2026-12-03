@@ -24,9 +24,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class RecomendacaoVagaTest {
 
 	@Autowired
@@ -113,7 +115,12 @@ class RecomendacaoVagaTest {
 	 */
 	@Test
 	void rankingSemDadosEtariosEDeterministico() throws Exception {
+		Competencia pcp = ouExiste("PCP", "AreaD10");
+		Competencia log = ouExiste("Logistica", "AreaD10");
 		long perfilId = criarPerfil();
+
+		criarVaga("Vaga Boa", pcp);
+		criarVaga("Vaga Top", pcp, log);
 
 		MvcResult primeira = mockMvc.perform(get("/api/v1/vagas/recomendadas")
 						.param("perfilId", String.valueOf(perfilId))
